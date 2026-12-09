@@ -44,6 +44,8 @@ const requiredPermissionOptions: PermissionOption[] = [
   { title: 'View mini app requests', value: 'mini_app_requests.view' },
   { title: 'Update mini app requests', value: 'mini_app_requests.update' },
   { title: 'View analytics funnel', value: 'funnel.view' },
+  { title: 'View provider offers settings', value: 'provider-offers.settings.view' },
+  { title: 'Update provider offers settings', value: 'provider-offers.settings.update' },
 ]
 
 const fetchPermissions = async () => {
