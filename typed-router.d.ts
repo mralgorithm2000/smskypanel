@@ -51,6 +51,7 @@ declare module 'vue-router/auto/routes' {
     'offers': RouteRecordInfo<'offers', '/offers', Record<never, never>, Record<never, never>>,
     'orders': RouteRecordInfo<'orders', '/orders', Record<never, never>, Record<never, never>>,
     'provider-offers': RouteRecordInfo<'provider-offers', '/provider-offers', Record<never, never>, Record<never, never>>,
+    'provider-offers-settings': RouteRecordInfo<'provider-offers-settings', '/provider-offers-settings', Record<never, never>, Record<never, never>>,
     'providers': RouteRecordInfo<'providers', '/providers', Record<never, never>, Record<never, never>>,
     'roles': RouteRecordInfo<'roles', '/roles', Record<never, never>, Record<never, never>>,
     'second-page': RouteRecordInfo<'second-page', '/second-page', Record<never, never>, Record<never, never>>,

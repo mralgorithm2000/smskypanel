@@ -47,6 +47,13 @@ export default [
     subject: 'all',
   },
   {
+    title: 'Provider Offers Settings',
+    to: { name: 'provider-offers-settings' },
+    icon: { icon: 'tabler-adjustments' },
+    action: 'provider-offers.settings.view',
+    subject: 'all',
+  },
+  {
     title: 'Offers',
     to: { name: 'offers' },
     icon: { icon: 'tabler-tag' },
