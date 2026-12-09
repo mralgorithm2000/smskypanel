@@ -51,6 +51,7 @@ interface FiveSimPriceRow {
   country?: string
   providerLabel?: string
   providerPlatform?: number
+  successRates?: Record<string, number | null>
 }
 
 const props = defineProps<Props>()
@@ -65,6 +66,8 @@ const isLoading = ref(false)
 const isFetchingPrices = ref(false)
 const isPriceDialogVisible = ref(false)
 const priceRows = ref<FiveSimPriceRow[]>([])
+const selectedStatsRow = ref<FiveSimPriceRow | null>(null)
+const isStatsDialogVisible = ref(false)
 const generalError = ref('')
 const fetchPricesError = ref('')
 const errors = ref<Record<string, string | string[] | undefined>>({})
@@ -72,6 +75,15 @@ const errors = ref<Record<string, string | string[] | undefined>>({})
 const statusOptions = [
   { title: 'Active', value: 'active' },
   { title: 'Inactive', value: 'inactive' },
+]
+
+const historicalPeriods = [
+  { field: 'rate1', label: '1 Hour' },
+  { field: 'rate3', label: '3 Hours' },
+  { field: 'rate24', label: '24 Hours' },
+  { field: 'rate72', label: '3 Days' },
+  { field: 'rate168', label: '7 Days' },
+  { field: 'rate720', label: '30 Days' },
 ]
 
 const form = ref({
@@ -186,6 +198,16 @@ const fetchFiveSimPrices = async () => {
 
           const apiCost = Number((pricing as Record<string, unknown>).cost)
           const count = Number((pricing as Record<string, unknown>).count)
+          const stats = pricing as Record<string, unknown>
+
+          const successRates = Object.fromEntries(
+            ['rate', 'rate1', 'rate3', 'rate24', 'rate72', 'rate168', 'rate720'].map(field => {
+              const value = stats[field]
+              const parsed = value === null || value === undefined || String(value).trim() === '' ? null : Number(value)
+
+              return [field, parsed !== null && Number.isFinite(parsed) ? parsed : null]
+            }),
+          ) as Record<string, number | null>
 
           if (!Number.isFinite(apiCost))
             return
@@ -197,6 +219,8 @@ const fetchFiveSimPrices = async () => {
             cost: roundUpToTwoDecimals(apiCost * 1.05),
             price: roundUpToTwoDecimals(apiCost * 1.5),
             count: Number.isFinite(count) ? count : 0,
+            providerPlatform: 2,
+            successRates,
           })
         })
       })
@@ -335,6 +359,25 @@ const selectPrice = (row: FiveSimPriceRow) => {
 
 const formatPrice = (value: number) => value.toFixed(2)
 const formatCount = (value: number | null) => value === null ? '—' : new Intl.NumberFormat().format(value)
+const formatRate = (value: number | null | undefined) => value === null || value === undefined ? 'N/A' : `${value.toFixed(2)}%`
+
+const rateColor = (value: number | null | undefined) => {
+  if (value === null || value === undefined)
+    return 'secondary'
+  if (value >= 70)
+    return 'success'
+  if (value >= 40)
+    return 'yellow'
+  if (value >= 20)
+    return 'orange'
+
+  return 'error'
+}
+
+const openStats = (row: FiveSimPriceRow) => {
+  selectedStatsRow.value = row
+  isStatsDialogVisible.value = true
+}
 
 const submit = async () => {
   const { valid } = await refForm.value?.validate() ?? { valid: false }
@@ -647,6 +690,12 @@ const submit = async () => {
               <th class="text-end">
                 Count
               </th>
+              <th
+                v-if="Number(form.number_provider_id) === 2"
+                class="text-end"
+              >
+                Success Rate
+              </th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -671,6 +720,19 @@ const submit = async () => {
               <td class="text-end">
                 {{ formatCount(row.count) }}
               </td>
+              <td
+                v-if="row.providerPlatform === 2"
+                class="text-end"
+              >
+                <VBtn
+                  size="small"
+                  variant="text"
+                  :color="rateColor(row.successRates?.rate720)"
+                  @click="openStats(row)"
+                >
+                  {{ formatRate(row.successRates?.rate720) }}
+                </VBtn>
+              </td>
               <td>
                 <VBtn
                   size="small"
@@ -678,6 +740,55 @@ const submit = async () => {
                 >
                   Select
                 </VBtn>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </VCardText>
+    </VCard>
+  </VDialog>
+
+  <VDialog
+    v-model="isStatsDialogVisible"
+    max-width="420"
+  >
+    <VCard>
+      <DialogCloseBtn @click="isStatsDialogVisible = false" />
+      <VCardItem class="text-center">
+        <VCardTitle class="text-h5">
+          Supplier Success Rate
+        </VCardTitle>
+        <VCardSubtitle>
+          Supplier: {{ selectedStatsRow?.provider }}
+        </VCardSubtitle>
+      </VCardItem>
+      <VCardText>
+        <VTable density="compact">
+          <tbody>
+            <tr>
+              <td>API rate</td>
+              <td class="text-end">
+                <VChip
+                  size="small"
+                  :color="rateColor(selectedStatsRow?.successRates?.rate)"
+                >
+                  {{ formatRate(selectedStatsRow?.successRates?.rate) }}
+                </VChip>
+              </td>
+            </tr>
+            <tr
+              v-for="period in historicalPeriods"
+              :key="period.field"
+              :class="{ 'font-weight-bold': period.field === 'rate720' }"
+            >
+              <td>{{ period.label }}</td>
+              <td class="text-end">
+                <VChip
+                  :size="period.field === 'rate720' ? 'default' : 'small'"
+                  :color="rateColor(selectedStatsRow?.successRates?.[period.field])"
+                >
+                  {{ formatRate(selectedStatsRow?.successRates?.[period.field]) }}
+                </VChip>
               </td>
             </tr>
           </tbody>
