@@ -50,6 +50,10 @@ const requiredPermissionOptions: PermissionOption[] = [
   { title: 'Create provider country mappings', value: 'provider-country-mappings.create' },
   { title: 'Update provider country mappings', value: 'provider-country-mappings.update' },
   { title: 'Delete provider country mappings', value: 'provider-country-mappings.delete' },
+  { title: 'View provider service mappings', value: 'provider-service-mappings.view' },
+  { title: 'Create provider service mappings', value: 'provider-service-mappings.create' },
+  { title: 'Update provider service mappings', value: 'provider-service-mappings.update' },
+  { title: 'Delete provider service mappings', value: 'provider-service-mappings.delete' },
 ]
 
 const fetchPermissions = async () => {

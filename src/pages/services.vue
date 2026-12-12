@@ -2,6 +2,7 @@
 import { VDataTableServer } from 'vuetify/labs/VDataTable'
 import ServiceFormDialog from '@/views/services/ServiceFormDialog.vue'
 import type { Service } from '@/views/services/ServiceFormDialog.vue'
+import ProviderServiceMappings from '@/views/services/ProviderServiceMappings.vue'
 
 definePage({
   meta: {
@@ -43,6 +44,8 @@ const originalServicesOrder = ref<Service[]>([])
 const canCreate = computed(() => ability.can('services.create', 'all'))
 const canUpdate = computed(() => ability.can('services.update', 'all'))
 const canDelete = computed(() => ability.can('services.delete', 'all'))
+const canViewMappings = computed(() => ability.can('provider-service-mappings.view', 'all'))
+const isDetailsDialogVisible = ref(false)
 
 const headers = [
   { title: 'ID', key: 'id', sortable: false },
@@ -286,6 +289,11 @@ const openCreateDialog = () => {
 const openEditDialog = (service: Service) => {
   selectedService.value = service
   isFormDialogVisible.value = true
+}
+
+const openDetailsDialog = (service: Service) => {
+  selectedService.value = service
+  isDetailsDialogVisible.value = true
 }
 
 const openDeleteDialog = (service: Service) => {
@@ -650,6 +658,13 @@ const deleteService = async () => {
 
         <template #item.actions="{ item }">
           <IconBtn
+            v-if="canViewMappings"
+            title="View service details and provider mappings"
+            @click="openDetailsDialog(item)"
+          >
+            <VIcon icon="tabler-eye" />
+          </IconBtn>
+          <IconBtn
             v-if="canUpdate"
             title="Edit service"
             @click="openEditDialog(item)"
@@ -708,6 +723,25 @@ const deleteService = async () => {
       :service="selectedService"
       @saved="showSuccess"
     />
+
+    <VDialog
+      v-model="isDetailsDialogVisible"
+      max-width="1000"
+      scrollable
+    >
+      <VCard v-if="selectedService">
+        <VCardTitle class="d-flex align-center justify-space-between">
+          <span>{{ selectedService.name }}</span>
+          <DialogCloseBtn @click="isDetailsDialogVisible = false" />
+        </VCardTitle>
+        <VCardText>
+          <div class="text-body-2 text-medium-emphasis">
+            {{ selectedService.code }}
+          </div>
+          <ProviderServiceMappings :service="selectedService" />
+        </VCardText>
+      </VCard>
+    </VDialog>
 
     <DeleteConfirmationDialog
       v-model:is-dialog-visible="isDeleteDialogVisible"

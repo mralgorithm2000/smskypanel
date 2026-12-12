@@ -107,6 +107,8 @@ declare global {
   const prefixWithPlus: typeof import('./src/@core/utils/formatters')['prefixWithPlus']
   const provide: typeof import('vue')['provide']
   const provideLocal: typeof import('@vueuse/core')['provideLocal']
+  const providerCountryMappingsApi: typeof import('./src/utils/providerCountryMappings')['providerCountryMappingsApi']
+  const providerServiceMappingsApi: typeof import('./src/utils/providerServiceMappings')['providerServiceMappingsApi']
   const reactify: typeof import('@vueuse/core')['reactify']
   const reactifyObject: typeof import('@vueuse/core')['reactifyObject']
   const reactive: typeof import('vue')['reactive']
@@ -465,6 +467,8 @@ declare module 'vue' {
     readonly prefixWithPlus: UnwrapRef<typeof import('./src/@core/utils/formatters')['prefixWithPlus']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
+    readonly providerCountryMappingsApi: UnwrapRef<typeof import('./src/utils/providerCountryMappings')['providerCountryMappingsApi']>
+    readonly providerServiceMappingsApi: UnwrapRef<typeof import('./src/utils/providerServiceMappings')['providerServiceMappingsApi']>
     readonly reactify: UnwrapRef<typeof import('@vueuse/core')['reactify']>
     readonly reactifyObject: UnwrapRef<typeof import('@vueuse/core')['reactifyObject']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
@@ -810,6 +814,8 @@ declare module '@vue/runtime-core' {
     readonly prefixWithPlus: UnwrapRef<typeof import('./src/@core/utils/formatters')['prefixWithPlus']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
+    readonly providerCountryMappingsApi: UnwrapRef<typeof import('./src/utils/providerCountryMappings')['providerCountryMappingsApi']>
+    readonly providerServiceMappingsApi: UnwrapRef<typeof import('./src/utils/providerServiceMappings')['providerServiceMappingsApi']>
     readonly reactify: UnwrapRef<typeof import('@vueuse/core')['reactify']>
     readonly reactifyObject: UnwrapRef<typeof import('@vueuse/core')['reactifyObject']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
