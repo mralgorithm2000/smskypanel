@@ -46,6 +46,10 @@ const requiredPermissionOptions: PermissionOption[] = [
   { title: 'View analytics funnel', value: 'funnel.view' },
   { title: 'View provider offers settings', value: 'provider-offers.settings.view' },
   { title: 'Update provider offers settings', value: 'provider-offers.settings.update' },
+  { title: 'View provider country mappings', value: 'provider-country-mappings.view' },
+  { title: 'Create provider country mappings', value: 'provider-country-mappings.create' },
+  { title: 'Update provider country mappings', value: 'provider-country-mappings.update' },
+  { title: 'Delete provider country mappings', value: 'provider-country-mappings.delete' },
 ]
 
 const fetchPermissions = async () => {
