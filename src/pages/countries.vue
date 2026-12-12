@@ -2,6 +2,7 @@
 import { VDataTableServer } from 'vuetify/labs/VDataTable'
 import CountryFormDialog from '@/views/countries/CountryFormDialog.vue'
 import type { Country } from '@/views/countries/CountryFormDialog.vue'
+import ProviderCountryMappings from '@/views/countries/ProviderCountryMappings.vue'
 
 definePage({
   meta: {
@@ -34,6 +35,8 @@ const snackbarMessage = ref('')
 const canCreate = computed(() => ability.can('countries.create', 'all'))
 const canUpdate = computed(() => ability.can('countries.update', 'all'))
 const canDelete = computed(() => ability.can('countries.delete', 'all'))
+const canViewMappings = computed(() => ability.can('provider-country-mappings.view', 'all'))
+const isDetailsDialogVisible = ref(false)
 
 const headers = [
   { title: 'Name', key: 'name' },
@@ -119,6 +122,11 @@ const openCreateDialog = () => {
 const openEditDialog = (country: Country) => {
   selectedCountry.value = country
   isFormDialogVisible.value = true
+}
+
+const openDetailsDialog = (country: Country) => {
+  selectedCountry.value = country
+  isDetailsDialogVisible.value = true
 }
 
 const openDeleteDialog = (country: Country) => {
@@ -260,6 +268,13 @@ const deleteCountry = async () => {
 
         <template #item.actions="{ item }">
           <IconBtn
+            v-if="canViewMappings"
+            title="View country details and provider mappings"
+            @click="openDetailsDialog(item)"
+          >
+            <VIcon icon="tabler-eye" />
+          </IconBtn>
+          <IconBtn
             v-if="canUpdate"
             title="Edit country"
             @click="openEditDialog(item)"
@@ -318,6 +333,25 @@ const deleteCountry = async () => {
       :country="selectedCountry"
       @saved="showSuccess"
     />
+
+    <VDialog
+      v-model="isDetailsDialogVisible"
+      max-width="1000"
+      scrollable
+    >
+      <VCard v-if="selectedCountry">
+        <VCardTitle class="d-flex align-center justify-space-between">
+          <span>{{ selectedCountry.name }}</span>
+          <DialogCloseBtn @click="isDetailsDialogVisible = false" />
+        </VCardTitle>
+        <VCardText>
+          <div class="text-body-2 text-medium-emphasis">
+            {{ selectedCountry.code }}
+          </div>
+          <ProviderCountryMappings :country="selectedCountry" />
+        </VCardText>
+      </VCard>
+    </VDialog>
 
     <DeleteConfirmationDialog
       v-model:is-dialog-visible="isDeleteDialogVisible"
